@@ -2,6 +2,8 @@
 
 A Factorio mod (2.1, 2.0 and 1.1) that plays the Thomas the Tank Engine theme when a player is killed by a train.
 
+Source: https://github.com/BowlesCR/FactorioMods.ThomasTheTankEngineContinued
+
 ## Lineage / credits
 - [Thomas the Tank Engine](https://mods.factorio.com/mod/thomas-the-tank-engine) by drearyplane8: the original (Factorio 1.1), GPLv3
 - [Thomas the Tank Engine Fixed](https://mods.factorio.com/mod/thomas-the-tank-engine-fixed) by sOvr9000, GPLv3
