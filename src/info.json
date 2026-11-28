@@ -1,0 +1,9 @@
+{
+  "name": "factorio2-thomas-the-tank-engine",
+  "version": "0.3.2",
+  "title": "Thomas the Tank Engine Improved",
+  "author": "ToBoNaToR",
+  "factorio_version": "2.0",
+  "dependencies": ["base"],
+  "description": "Plays the Thomas the Tank Engine theme after you get hit by a train."
+}
