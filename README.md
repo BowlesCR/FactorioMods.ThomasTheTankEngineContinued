@@ -17,7 +17,22 @@ GNU GPLv3 (see `LICENSE`). See `THIRD-PARTY-NOTICES.md` for the MIT-licensed par
 Mod versions are `<factorio major>.<factorio minor>.<revision>`, e.g. `2.1.0`, `2.0.0`, `1.1.0`.
 `src/info.json` holds the 2.1 version. Bump only its last number for a new release.
 
+## Setup
+The build and upload scripts need Python 3.15+ and [Poetry](https://python-poetry.org/):
+
+    poetry install
+
+Run the commands below inside the Poetry environment (`poetry run ...`, or PyCharm's interpreter).
+Code is formatted with `black .`.
+
 ## Build
-    python -I build.py
+    python build.py
 This writes one zip per supported Factorio version to `dist/`, e.g.
 `dist/thomas-the-tank-engine-continued_2.0.0.zip`. Upload each zip to the mod portal as its own release.
+
+## Upload to the mod portal
+    python upload.py          # build and show the plan (dry run)
+    python upload.py --yes    # build and upload
+This needs an API key with the "ModPortal: Upload Mods" usage from https://factorio.com/profile,
+set as `FACTORIO_API_KEY`. Releases are uploaded oldest Factorio version first, so the newest one
+is the portal's "Latest Version". Versions that are already on the portal are skipped.

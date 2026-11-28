@@ -4,6 +4,7 @@ src/info.json holds the version as <factorio major>.<factorio minor>.<mod revisi
 e.g. 2.1.0. Each target gets the same revision with its own game version
 (2.1.0, 2.0.0, 1.1.0). Factorio reads mod versions as three plain integers, not SemVer.
 """
+
 import json
 import pathlib
 import re
@@ -19,16 +20,23 @@ GENERATED = {"info.json", "changelog.txt"}
 
 def build(target: str, info: dict, changelog: str) -> pathlib.Path:
     revision = info["version"].split(".")[2]
-    info = dict(info, version=f"{target}.{revision}", factorio_version=target,
-                dependencies=[f"base >= {target}"])
+    info = dict(
+        info,
+        version=f"{target}.{revision}",
+        factorio_version=target,
+        dependencies=[f"base >= {target}"],
+    )
     # Rewrite every changelog entry's "Version: X.Y.R" to the target's X.Y.
-    changelog = re.sub(r"^Version: \d+\.\d+\.(\d+)$", rf"Version: {target}.\1",
-                       changelog, flags=re.M)
+    changelog = re.sub(
+        r"^Version: \d+\.\d+\.(\d+)$", rf"Version: {target}.\1", changelog, flags=re.M
+    )
 
     top = f"{info['name']}_{info['version']}"
     out = ROOT / "dist" / f"{top}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{top}/info.json", json.dumps(info, indent=2, ensure_ascii=False) + "\n")
+        zf.writestr(
+            f"{top}/info.json", json.dumps(info, indent=2, ensure_ascii=False) + "\n"
+        )
         zf.writestr(f"{top}/changelog.txt", changelog)
         for f in sorted(SRC.rglob("*")):
             rel = f.relative_to(SRC).as_posix()
