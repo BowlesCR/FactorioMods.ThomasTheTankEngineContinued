@@ -21,7 +21,7 @@ script.on_event(
     if not killer then return end
 
     if is_valid_killer(killer) then
-      local sound_name = settings.global["thomas-sound-path"].value
+      local sound_name = settings.global["thomas-continued-sound"].value
       game.play_sound{path = sound_name}
     end
   end

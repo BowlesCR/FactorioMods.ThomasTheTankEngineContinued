@@ -3,14 +3,14 @@
 data:extend({
   {
     type = "sound",
-    name = "thomas",
-    filename = "__factorio2-thomas-the-tank-engine__/sounds/thomas.ogg",
+    name = "thomas-continued-thomas",
+    filename = "__thomas-the-tank-engine-continued__/sounds/thomas.ogg",
     volume = 1.0
   },
   {
     type = "sound",
-    name = "thomas bass boosted",
-    filename = "__factorio2-thomas-the-tank-engine__/sounds/thomas-bass-boosted.ogg",
+    name = "thomas-continued-bass-boosted",
+    filename = "__thomas-the-tank-engine-continued__/sounds/thomas-bass-boosted.ogg",
     volume = 1.0
   }
 })
