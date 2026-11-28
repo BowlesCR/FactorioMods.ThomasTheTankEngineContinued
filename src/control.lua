@@ -1,28 +1,21 @@
 -- control.lua
 
-local function is_valid_killer(killer)
-  local valid_patterns = {
-    ".*locomotive",
-    ".*wagon"
-  }
+-- Every rolling stock entity type in Factorio 2.1. Matching on type (not name)
+-- also catches modded locomotives and wagons with arbitrary names.
+local train_types = {
+  ["locomotive"] = true,
+  ["cargo-wagon"] = true,
+  ["fluid-wagon"] = true,
+  ["artillery-wagon"] = true,
+  ["infinity-cargo-wagon"] = true,
+}
 
-  for _, pattern in pairs(valid_patterns) do
-    if string.match(killer.name, pattern) then
-      return true
-    end
+script.on_event(defines.events.on_pre_player_died, function(event)
+  local killer = event.cause
+  if not (killer and killer.valid and train_types[killer.type]) then return end
+
+  local sound_name = settings.global["thomas-continued-sound"].value
+  if helpers.is_valid_sound_path(sound_name) then
+    game.play_sound{path = sound_name}
   end
-
-  return false
-end
-
-script.on_event(
-  defines.events.on_pre_player_died, function(event)
-    local killer = event.cause
-    if not killer then return end
-
-    if is_valid_killer(killer) then
-      local sound_name = settings.global["thomas-continued-sound"].value
-      game.play_sound{path = sound_name}
-    end
-  end
-)
+end)
