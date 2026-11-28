@@ -39,7 +39,7 @@ is the portal's "Latest Version". Versions that are already on the portal are sk
 
 ### From GitHub Actions
 Run the **CI** workflow manually (Actions → CI → Run workflow):
-1. **build** checks formatting, builds the zips, prints the upload plan, and attaches the zips to the run
-   as the `mod-zips` artifact.
+1. **build** checks formatting, builds the zips, prints the upload plan, and attaches each zip to the run
+   as its own artifact (the plain mod zip, not wrapped in another zip).
 2. **upload** runs in the `factorio_modportal` environment, so it waits for approval. It then uploads
    exactly the zips from step 1 using the `FACTORIO_API_KEY` secret. Tick **dry-run** to skip this job.

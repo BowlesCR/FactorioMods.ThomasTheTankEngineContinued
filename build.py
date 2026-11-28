@@ -10,6 +10,7 @@ import pathlib
 import re
 import zipfile
 
+# Adding a target? Also add an "Attach <version> zip" step to .github/workflows/ci.yml.
 TARGETS = ["2.1", "2.0", "1.1"]
 
 ROOT = pathlib.Path(__file__).resolve().parent

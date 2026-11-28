@@ -56,10 +56,39 @@ jobs:
       - name: Show upload plan
         run: poetry run python upload.py --no-build
 
-      - uses: actions/upload-artifact@v7
+      # upload-artifact can only skip archiving for one file per step, so each
+      # Factorio version gets its own step. Keep this list in sync with
+      # build.TARGETS; the next step fails if they differ.
+      - name: Check artifact steps cover every target
+        env:
+          ARTIFACT_TARGETS: "2.1 2.0 1.1"
+        run: |
+          build_targets=$(poetry run python -c "import build; print(' '.join(sorted(build.TARGETS)))")
+          workflow_targets=$(printf '%s\n' $ARTIFACT_TARGETS | sort | xargs)
+          if [ "$build_targets" != "$workflow_targets" ]; then
+            echo "::error::build.TARGETS ($build_targets) != artifact steps ($workflow_targets)"
+            exit 1
+          fi
+
+      - name: Attach 2.1 zip
+        uses: actions/upload-artifact@v7
         with:
-          name: mod-zips
-          path: dist/*.zip
+          path: dist/thomas-the-tank-engine-continued_2.1.*.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Attach 2.0 zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/thomas-the-tank-engine-continued_2.0.*.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Attach 1.1 zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/thomas-the-tank-engine-continued_1.1.*.zip
+          archive: false
           if-no-files-found: error
 
   upload:
@@ -86,11 +115,29 @@ jobs:
       - name: Install dependencies
         run: poetry install --only main
 
-      # Upload exactly the zips the build job produced.
+      # Upload exactly the zips the build job produced. skip-decompress keeps
+      # download-artifact from unpacking the mod zips themselves. Each artifact
+      # lands in a directory named after it (the zip's filename), which then
+      # becomes the zip's path in dist/.
       - uses: actions/download-artifact@v8
         with:
-          name: mod-zips
-          path: dist
+          pattern: thomas-the-tank-engine-continued_*.zip
+          path: artifacts
+          skip-decompress: true
+
+      - name: Collect zips into dist/
+        run: |
+          mkdir -p dist
+          for d in artifacts/*/; do
+            name=$(basename "$d")
+            files=("$d"*)
+            if [ ${#files[@]} -ne 1 ]; then
+              echo "::error::expected one file in $d, found ${#files[@]}"
+              exit 1
+            fi
+            mv "${files[0]}" "dist/$name"
+          done
+          ls -l dist
 
       - name: Upload to mod portal
         env:
