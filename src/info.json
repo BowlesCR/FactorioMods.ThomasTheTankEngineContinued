@@ -1,9 +1,9 @@
 {
   "name": "thomas-the-tank-engine-continued",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "title": "Thomas the Tank Engine (Continued)",
   "author": "BowlesCR",
   "factorio_version": "2.1",
   "dependencies": ["base >= 2.1"],
-  "description": "Plays the Thomas the Tank Engine theme when a player is killed by a train. Updated for Factorio 2.1. Fork of 'Thomas the Tank Engine Improved' (factorio2-thomas-the-tank-engine) by ToBoNaToR, which builds on the original 'Thomas the Tank Engine' (thomas-the-tank-engine), 'Thomas the Tank Engine Fixed' and 'Thomas the Tank Engine Bass Boosted'."
+  "description": "Plays the Thomas the Tank Engine theme when a player is killed by a train.. Fork of 'Thomas the Tank Engine Improved' (factorio2-thomas-the-tank-engine) by ToBoNaToR, which builds on the original 'Thomas the Tank Engine' (thomas-the-tank-engine), 'Thomas the Tank Engine Fixed' and 'Thomas the Tank Engine Bass Boosted'."
 }
