@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build and show the upload plan, but skip the upload job
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  black:
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dev dependencies
+        run: poetry install --only dev
+
+      - name: Check formatting
+        run: poetry run black --check --diff .
+
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    needs: black
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: poetry install --only main
+
+      - name: Build
+        run: poetry run python build.py
+
+      - name: Show upload plan
+        run: poetry run python upload.py --no-build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-zips
+          path: dist/*.zip
+          if-no-files-found: error
+
+  upload:
+    if: github.event_name == 'workflow_dispatch' && !inputs.dry-run
+    needs: build
+    runs-on: ubuntu-26.04-arm
+    environment:
+      name: factorio_modportal
+      url: https://mods.factorio.com/mod/thomas-the-tank-engine-continued
+    # Never run two uploads at once; the portal rejects duplicate versions.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: poetry install --only main
+
+      # Upload exactly the zips the build job produced.
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod-zips
+          path: dist
+
+      - name: Upload to mod portal
+        env:
+          FACTORIO_API_KEY: ${{ secrets.FACTORIO_API_KEY }}
+        run: poetry run python upload.py --no-build --yes

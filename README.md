@@ -36,3 +36,10 @@ This writes one zip per supported Factorio version to `dist/`, e.g.
 This needs an API key with the "ModPortal: Upload Mods" usage from https://factorio.com/profile,
 set as `FACTORIO_API_KEY`. Releases are uploaded oldest Factorio version first, so the newest one
 is the portal's "Latest Version". Versions that are already on the portal are skipped.
+
+### From GitHub Actions
+Run the **CI** workflow manually (Actions → CI → Run workflow):
+1. **build** checks formatting, builds the zips, prints the upload plan, and attaches the zips to the run
+   as the `mod-zips` artifact.
+2. **upload** runs in the `factorio_modportal` environment, so it waits for approval. It then uploads
+   exactly the zips from step 1 using the `FACTORIO_API_KEY` secret. Tick **dry-run** to skip this job.

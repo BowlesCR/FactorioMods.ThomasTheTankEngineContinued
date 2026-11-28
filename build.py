@@ -18,11 +18,19 @@ EXTRA = [ROOT / "LICENSE", ROOT / "THIRD-PARTY-NOTICES.md"]
 GENERATED = {"info.json", "changelog.txt"}
 
 
+def target_version(target: str, info: dict) -> str:
+    """The release version for a target: its Factorio version plus the mod revision."""
+    return f"{target}.{info['version'].split('.')[2]}"
+
+
+def zip_path(target: str, info: dict) -> pathlib.Path:
+    return ROOT / "dist" / f"{info['name']}_{target_version(target, info)}.zip"
+
+
 def build(target: str, info: dict, changelog: str) -> pathlib.Path:
-    revision = info["version"].split(".")[2]
     info = dict(
         info,
-        version=f"{target}.{revision}",
+        version=target_version(target, info),
         factorio_version=target,
         dependencies=[f"base >= {target}"],
     )
@@ -31,8 +39,8 @@ def build(target: str, info: dict, changelog: str) -> pathlib.Path:
         r"^Version: \d+\.\d+\.(\d+)$", rf"Version: {target}.\1", changelog, flags=re.M
     )
 
-    top = f"{info['name']}_{info['version']}"
-    out = ROOT / "dist" / f"{top}.zip"
+    out = zip_path(target, info)
+    top = out.stem
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr(
             f"{top}/info.json", json.dumps(info, indent=2, ensure_ascii=False) + "\n"

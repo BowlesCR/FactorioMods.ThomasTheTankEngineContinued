@@ -8,8 +8,9 @@ Releases go up oldest Factorio version first, so the newest game version's relea
 is uploaded last and the portal's "Latest Version" points at it. Versions that are
 already on the portal are skipped, so a re-run after a partial failure resumes.
 
-    python upload.py          # build, then show what would be uploaded
-    python upload.py --yes    # build and upload
+    python upload.py                     # build, then show what would be uploaded
+    python upload.py --yes               # build and upload
+    python upload.py --no-build --yes    # upload zips already in dist/ (e.g. from CI)
 """
 
 import argparse
@@ -83,15 +84,26 @@ def main() -> int:
     parser.add_argument(
         "--yes", action="store_true", help="actually upload (default is a dry run)"
     )
+    parser.add_argument(
+        "--no-build",
+        action="store_true",
+        help="use the zips already in dist/ instead of building them",
+    )
     args = parser.parse_args()
 
     info = json.loads((build.SRC / "info.json").read_text(encoding="utf-8"))
     changelog = (build.SRC / "changelog.txt").read_text(encoding="utf-8")
     mod = info["name"]
 
-    (build.ROOT / "dist").mkdir(exist_ok=True)
     targets = sorted(build.TARGETS, key=version_key)  # newest last
-    zips = [build.build(t, info, changelog) for t in targets]
+    if args.no_build:
+        zips = [build.zip_path(t, info) for t in targets]
+        if missing := [z.name for z in zips if not z.is_file()]:
+            print(f"Missing from dist/: {', '.join(missing)}", file=sys.stderr)
+            return 2
+    else:
+        (build.ROOT / "dist").mkdir(exist_ok=True)
+        zips = [build.build(t, info, changelog) for t in targets]
 
     try:
         on_portal = existing_versions(mod)
